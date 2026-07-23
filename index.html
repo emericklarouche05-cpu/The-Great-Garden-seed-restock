@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grow Stand — Live Restocks</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;900&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+  :root {
+    --soil: #2b1d14;
+    --moss: #1f3d2b;
+    --moss-light: #2e5540;
+    --cream: #f4ecd8;
+    --sprout: #a8c256;
+    --tomato: #c1440e;
+    --line: rgba(244,236,216,0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--soil);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(168,194,86,0.06), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(31,61,43,0.4), transparent 50%);
+    color: var(--cream);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    padding: 28px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sprout);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(28px, 8vw, 44px);
+    margin: 0;
+    line-height: 1.05;
+  }
+
+  .subtitle {
+    color: rgba(244,236,216,0.6);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .timer-wrap {
+    margin: 26px auto 8px;
+    max-width: 420px;
+    padding: 0 20px;
+  }
+
+  .timer-card {
+    background: var(--moss);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .timer-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--sprout), transparent);
+    opacity: 0.05;
+  }
+
+  .timer-label {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(244,236,216,0.55);
+  }
+
+  .timer-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 52px;
+    color: var(--sprout);
+    margin: 6px 0 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: rgba(244,236,216,0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--sprout);
+    border-radius: 999px;
+    transition: width 1s linear;
+  }
+
+  .section-title {
+    max-width: 640px;
+    margin: 36px auto 14px;
+    padding: 0 20px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .section-title h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .section-title span {
+    font-size: 12px;
+    color: rgba(244,236,216,0.5);
+  }
+
+  .stock-grid {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .seed-card {
+    background: var(--cream);
+    color: var(--soil);
+    border-radius: 14px;
+    padding: 14px 12px;
+    position: relative;
+    border: 1px solid rgba(43,29,20,0.08);
+  }
+
+  .seed-card.rare {
+    background: linear-gradient(160deg, #f4ecd8 60%, #f0d9c4 100%);
+    box-shadow: 0 0 0 1px var(--tomato) inset;
+  }
+
+  .seed-emoji {
+    font-size: 26px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .seed-name {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .seed-qty {
+    font-size: 12px;
+    color: rgba(43,29,20,0.6);
+    margin-top: 4px;
+  }
+
+  .rare-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--tomato);
+    color: var(--cream);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+
+  .status-bar {
+    max-width: 640px;
+    margin: 26px auto 0;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(244,236,216,0.4);
+  }
+
+  .empty-state {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    text-align: center;
+    color: rgba(244,236,216,0.5);
+    font-size: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Grow a Garden · Restock Board</div>
+  <h1>Grow Stand</h1>
+  <div class="subtitle">Live stock, refreshed every 5 minutes</div>
+</header>
+
+<div class="timer-wrap">
+  <div class="timer-card">
+    <div class="timer-label">Next restock in</div>
+    <div class="timer-value" id="timerValue">5:00</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 100%"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">
+  <h2>In stock</h2>
+  <span id="lastUpdated">just now</span>
+</div>
+
+<div class="stock-grid" id="stockGrid"></div>
+<div class="empty-state" id="emptyState" style="display:none;">
+  No stock data yet — waiting on the first restock.
+</div>
+
+<div class="status-bar" id="statusBar">Using demo data — connect Supabase to go live</div>
+
+<script>
+  // ============================================================
+  // CONFIG — fill these in tomorrow once Supabase is set up
+  // ============================================================
+  const SUPABASE_URL = ""; // e.g. "https://xxxx.supabase.co"
+  const SUPABASE_ANON_KEY = ""; // your anon/public API key
+  const TABLE_NAME = "stock"; // the table Roblox writes to
+  const RESTOCK_SECONDS = 5 * 60;
+  // ============================================================
+
+  const DEMO_STOCK = [
+    { item_name: "Carrot Seed", category: "seed", quantity: 12, emoji: "🥕", rare: false },
+    { item_name: "Strawberry Seed", category: "seed", quantity: 6, emoji: "🍓", rare: false },
+    { item_name: "Golden Watering Can", category: "gear", quantity: 1, emoji: "🪣", rare: true },
+    { item_name: "Tomato Seed", category: "seed", quantity: 8, emoji: "🍅", rare: false },
+    { item_name: "Dragon Fruit Seed", category: "seed", quantity: 2, emoji: "🐲", rare: true },
+    { item_name: "Basic Sprinkler", category: "gear", quantity: 4, emoji: "🚿", rare: false },
+  ];
+
+  const timerValueEl = document.getElementById('timerValue');
+  const progressFillEl = document.getElementById('progressFill');
+  const stockGridEl = document.getElementById('stockGrid');
+  const emptyStateEl = document.getElementById('emptyState');
+  const lastUpdatedEl = document.getElementById('lastUpdated');
+  const statusBarEl = document.getElementById('statusBar');
+
+  const isLive = SUPABASE_URL && SUPABASE_ANON_KEY;
+
+  function formatTime(totalSeconds) {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  function renderStock(items) {
+    stockGridEl.innerHTML = "";
+    if (!items || items.length === 0) {
+      emptyStateEl.style.display = "block";
+      return;
+    }
+    emptyStateEl.style.display = "none";
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'seed-card' + (item.rare ? ' rare' : '');
+      card.innerHTML = `
+        ${item.rare ? '<div class="rare-tag">Rare</div>' : ''}
+        <span class="seed-emoji">${item.emoji || '🌱'}</span>
+        <div class="seed-name">${item.item_name}</div>
+        <div class="seed-qty">Qty: ${item.quantity}</div>
+      `;
+      stockGridEl.appendChild(card);
+    });
+  }
+
+  async function fetchStock() {
+    if (!isLive) {
+      renderStock(DEMO_STOCK);
+      lastUpdatedEl.textContent = "demo data";
+      return;
+    }
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*&order=restocked_at.desc`,
+        {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        }
+      );
+      if (!res.ok) throw new Error("Request failed: " + res.status);
+      const data = await res.json();
+      renderStock(data);
+      lastUpdatedEl.textContent = "just now";
+      statusBarEl.textContent = "Connected to live stock";
+    } catch (err) {
+      console.error(err);
+      statusBarEl.textContent = "Couldn't reach live stock — showing demo data";
+      renderStock(DEMO_STOCK);
+    }
+  }
+
+  // ---- Countdown timer ----
+  let secondsLeft = RESTOCK_SECONDS;
+
+  function tick() {
+    secondsLeft--;
+    if (secondsLeft <= 0) {
+      secondsLeft = RESTOCK_SECONDS;
+      fetchStock();
+    }
+    timerValueEl.textContent = formatTime(secondsLeft);
+    progressFillEl.style.width = `${(secondsLeft / RESTOCK_SECONDS) * 100}%`;
+  }
+
+  // Align countdown to the actual clock (so it lines up with real 5-min restocks)
+  function secondsUntilNextFiveMinuteMark() {
+    const now = new Date();
+    const secondsIntoHour = now.getMinutes() * 60 + now.getSeconds();
+    const remainder = secondsIntoHour % RESTOCK_SECONDS;
+    return RESTOCK_SECONDS - remainder;
+  }
+
+  secondsLeft = secondsUntilNextFiveMinuteMark();
+  timerValueEl.textContent = formatTime(secondsLeft);
+  progressFillEl.style.width = `${(secondsLeft / RESTOCK_SECONDS) * 100}%`;
+
+  setInterval(tick, 1000);
+
+  // Initial load + periodic refresh (in case restock happens off-timer)
+  fetchStock();
+  setInterval(fetchStock, isLive ? 30000 : 300000);
+
+  if (!isLive) {
+    statusBarEl.textContent = "Using demo data — add your Supabase URL + key in the code to go live";
+  }
+</script>
+
+</body>
+</html>
